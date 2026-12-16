@@ -11,11 +11,16 @@ export default function Internships() {
   const [pages, setPages] = useState(1);
   const [editing, setEditing] = useState(null); // null = form closed, {} = new
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const load = () =>
-    api('/internships?' + new URLSearchParams(filter))
+  const load = () => {
+    setLoading(true);
+    setError('');
+    return api('/internships?' + new URLSearchParams(filter))
       .then((d) => { setList(d.internships); setPages(d.pages); })
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => { load(); }, [filter]);
 
@@ -67,7 +72,8 @@ export default function Internships() {
         </form>
       )}
 
-      {list.length === 0 && <p>No internships found. Use “Add internship” to create one.</p>}
+      {loading && <p>Loading...</p>}
+      {!loading && !error && list.length === 0 && <p>No internships found. Use “Add internship” to create one.</p>}
       {list.map((i) => (
         <div className="card" key={i._id}>
           <b>{i.company}</b>, {i.role}
