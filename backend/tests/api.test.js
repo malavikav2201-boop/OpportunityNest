@@ -117,6 +117,10 @@ const dayFromNow = (n) => new Date(Date.now() + n * 86400000).toISOString().slic
     const r = await call('POST', '/internships', { company: 'X', role: 'Y', status: 'Nope' }, token);
     assert.equal(r.status, 400);
   });
+  await test('create fails with a negative stipend', async () => {
+    const r = await call('POST', '/internships', { company: 'X', role: 'Y', stipend: -100 }, token);
+    assert.equal(r.status, 400);
+  });
   await test('create an internship (with skill match)', async () => {
     const r = await call('POST', '/internships', {
       company: 'Frigga Cloud Labs',
